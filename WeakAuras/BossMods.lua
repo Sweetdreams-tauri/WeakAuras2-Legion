@@ -6,6 +6,12 @@ local Private = select(2, ...)
 
 local timer = WeakAuras.timer;
 local L = WeakAuras.L
+local DBT_Options = setmetatable({}, {
+    __index = function(_, key)
+        return DBM.Bars:GetOption(key) -- key is the function's first argument
+    end
+})
+
 
 
 local function TestForMultiSelect(trigger, name, checkValue)
@@ -203,7 +209,7 @@ Private.ExecEnv.BossMods.DBM = {
         count = count and tostring(count) or "0"
         Private.ScanEvents("BossMod_Announce", spellId, message, icon, count)
       end
-    elseif event == "DBM_TimerBegin" then
+    elseif event == "DBM_TimerStart" then
       local timerId, msg, duration, icon, timerType, spellId, dbmType, _, _, _, _, _, timerCount, _, _, _, _, isBarEnabled = ...
       local now = GetTime()
       local expirationTime = now + duration
@@ -232,7 +238,7 @@ Private.ExecEnv.BossMods.DBM = {
       else
         -- Compability code for DBM versions from around Aberrus
         -- Can be removed once we can assume newer versions
-        local barOptions = DBT.Options
+        local barOptions = DBT.Options and DBT.Options or DBT_Options
 
         if dbmType == 1 then
           r, g, b = barOptions.StartColorAR, barOptions.StartColorAG, barOptions.StartColorAB
@@ -366,7 +372,7 @@ Private.ExecEnv.BossMods.DBM = {
   end,
 
   RegisterTimer = function(self)
-    self:RegisterCallback("DBM_TimerBegin")
+    self:RegisterCallback("DBM_TimerStart")
     self:RegisterCallback("DBM_TimerStop")
     self:RegisterCallback("DBM_TimerPause")
     self:RegisterCallback("DBM_TimerResume")
